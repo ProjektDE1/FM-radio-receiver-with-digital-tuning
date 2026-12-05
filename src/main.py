@@ -49,11 +49,13 @@ class State:
 
 
 def mhz(freq):
+    """Format a frequency in 100 kHz units, e.g. ``1025`` -> ``"102.5 MHz"``."""
     return f"{freq // 10}.{freq % 10} MHz"
 
 
 # --- presets in the Pico flash ------------------------------------------
 def load_presets():
+    """Load the preset list from the Pico flash (empty list if missing)."""
     try:
         with open(cfg.PRESETS_FILE) as f:
             return json.load(f)
@@ -62,6 +64,7 @@ def load_presets():
 
 
 def save_presets(presets):
+    """Save the preset list to the Pico flash; return ``False`` on error."""
     try:
         with open(cfg.PRESETS_FILE, "w") as f:
             json.dump(presets, f)
@@ -71,6 +74,7 @@ def save_presets(presets):
 
 
 def touch_action(st, event):
+    """React to a touch event: next / save / delete preset."""
     if event == "short":                          # next preset
         if not st.presets:
             st.show("No presets", "hold to save")
@@ -104,6 +108,7 @@ def touch_action(st, event):
 
 # --- tasks ---------------------------------------------------------------
 async def input_task(st, encoder, button, touch, tuner):
+    """Every 20 ms: encoder, encoder button and touch sensor."""
     last_move = time.ticks_ms()
     pending = False
     while True:
@@ -135,7 +140,7 @@ async def input_task(st, encoder, button, touch, tuner):
 
 
 async def wait_stc(tuner, value):
-    # wait until the tuner's STC bit equals value, False on timeout
+    """Wait until the tuner's STC bit equals ``value``; ``False`` on timeout."""
     start = time.ticks_ms()
     while tuner.tune_complete() != value:
         if time.ticks_diff(time.ticks_ms(), start) > cfg.TUNE_TIMEOUT_MS:
@@ -145,6 +150,7 @@ async def wait_stc(tuner, value):
 
 
 async def tuner_task(st, tuner):
+    """On a tune request: tune and wait for the tuner with ``await``."""
     while True:
         await st.tune_request.wait()
         st.tune_request.clear()
@@ -164,6 +170,7 @@ async def tuner_task(st, tuner):
 
 
 async def radio_task(st, tuner, led):
+    """Every 40 ms RDS; every 500 ms RSSI, stereo and the RGB LED."""
     last_status = 0
     while True:
         now = time.ticks_ms()
@@ -187,6 +194,7 @@ async def radio_task(st, tuner, led):
 
 
 async def display_task(st, display, tuner):
+    """Every 200 ms: redraw the display when something changed."""
     scroll = 0
     song = ""
     while True:
@@ -217,7 +225,7 @@ async def display_task(st, display, tuner):
 
 # --- start-up -------------------------------------------------------------
 def setup():
-    # the tuner reset must come before the I2C object exists
+    """Initialise the hardware; the tuner reset must come before the I2C object."""
     Si4703.reset(cfg.TUNER_RST_PIN, cfg.SDA_PIN)
     i2c = I2C(cfg.I2C_ID, sda=Pin(cfg.SDA_PIN), scl=Pin(cfg.SCL_PIN), freq=cfg.I2C_FREQ)
     led = RgbLed(cfg.LED_R_PIN, cfg.LED_G_PIN, cfg.LED_B_PIN)
@@ -240,6 +248,7 @@ def setup():
 
 
 async def run(tuner, display, encoder, button, touch, led):
+    """Load presets, tune the start frequency and run the four tasks."""
     presets = load_presets()
     st = State(presets[0] if presets else cfg.FREQ_DEFAULT, presets)
     st.tune_request.set()                         # tune the start frequency
@@ -252,6 +261,7 @@ async def run(tuner, display, encoder, button, touch, led):
 
 
 def main():
+    """Entry point: set up the hardware and run until Ctrl+C."""
     tuner, display, encoder, button, touch, led = setup()
     try:
         asyncio.run(run(tuner, display, encoder, button, touch, led))

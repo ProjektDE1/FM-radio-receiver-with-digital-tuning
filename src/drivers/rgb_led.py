@@ -1,3 +1,5 @@
+"""Status RGB LED (common cathode) on three PWM outputs."""
+
 from machine import Pin, PWM
 
 
@@ -25,18 +27,23 @@ class RgbLed:
             pwm.duty_u16(self.duty if on else 0)
 
     def red(self):
+        """Red: no signal."""
         self.set(1, 0, 0)
 
     def green(self):
+        """Green: station received."""
         self.set(0, 1, 0)
 
     def blue(self):
+        """Blue: saved preset station."""
         self.set(0, 0, 1)
 
     def off(self):
+        """Switch the LED off."""
         self.set(0, 0, 0)
 
     def deinit(self):
+        """Switch off and release the PWM outputs."""
         self.off()
         for pwm in self.pwm:
             pwm.deinit()

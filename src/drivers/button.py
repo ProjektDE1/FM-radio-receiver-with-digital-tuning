@@ -1,10 +1,21 @@
+"""Encoder push-button with software debouncing.
+
+Author: Samuel Pažítka. License: MIT.
+"""
+
 from machine import Pin
 import time
 
 
 class Button:
-    # encoder push-button: active LOW, internal pull-up, contacts bounce,
-    # so the new level must stay the same for debounce_ms
+    """Mechanical push-button, active LOW with the internal pull-up.
+
+    The contacts bounce, so a new level is accepted only after it has
+    stayed the same for ``debounce_ms``.
+
+    :param pin: GPIO number.
+    :param debounce_ms: required stable time in ms.
+    """
 
     def __init__(self, pin, debounce_ms=30):
         self.pin = Pin(pin, Pin.IN, Pin.PULL_UP)
@@ -14,7 +25,10 @@ class Button:
         self._change_ms = 0
 
     def update(self):
-        # called periodically, returns True once for every press
+        """Check the button; call periodically (every 20 ms).
+
+        :return: ``True`` once for every press, otherwise ``False``.
+        """
         now = time.ticks_ms()
         raw = self.pin.value() == 0
         if raw != self._last:
