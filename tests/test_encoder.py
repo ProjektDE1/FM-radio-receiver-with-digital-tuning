@@ -3,8 +3,8 @@ import time
 
 #starting parameters; freq in MHz
 
-CLK_PIN = 10
-DT_PIN = 11
+CLK_PIN = 19
+DT_PIN = 20
 FREQ_MIN = 875     
 FREQ_MAX = 1080     
 

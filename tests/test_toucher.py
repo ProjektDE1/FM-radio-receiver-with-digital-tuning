@@ -15,11 +15,18 @@ def main():
 
             if event == "short":
                 events += 1
-                print(f"{time.ticks_ms()} Short touch: confirm (#{events})")
+                print(f"{time.ticks_ms()} Short touch: next preset (#{events})")
+
+            elif event == "hold":
+                print(f"{time.ticks_ms()}   held 0.8 s: release = save, hold 5 s = delete")
 
             elif event == "long":
                 events += 1
                 print(f"{time.ticks_ms()} Long touch: save preset (#{events})")
+
+            elif event == "delete":
+                events += 1
+                print(f"{time.ticks_ms()} 5 s touch: delete preset (#{events})")
 
             time.sleep_ms(20)
 

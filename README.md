@@ -87,10 +87,18 @@ src/
     ├── display.py         # Display – OLED output 
     ├── sh1106.py          # SH1106 low-level OLED driver (third-party)
     └── rgb_led.py         # RgbLed – status LED 
-tests/                     # stand-alone test of each component
-docs/                      # Sphinx documentation source
-images/                    # diagrams, photos, screenshots
+tests/
+├── test_i2c_scan.py       # I2C bus: both devices answer
+├── test_tuner.py          # Si4703 reset into I2C mode, chip ID, registers
+├── test_display.py        # all screens + redraw time at 100 / 400 kHz
+├── test_encoder.py        # clicks -> frequency, direction, count
+├── test_toucher.py        # short / hold / long / delete touch events
+├── test_measure.py        # tuning time, RSSI, RDS time, redraw time -> table
+└── test_results/          # screenshots of the test outputs
+docs/                      # Sphinx documentation source (conf.py, index.rst, api.rst)
+images/                    # block diagram, wiring diagram, photos/
 poster/                    # A3 poster
+LICENSE                    # MIT
 
 ```
 
@@ -114,6 +122,78 @@ poster/                    # A3 poster
 |---|---|---|
 | [`sh1106.py`](src/drivers/sh1106.py) | [MicroPython course labs](<https://gitlab.fekt.vut.cz/fryza/micropython-course-labs>), T. Frýza, BUT; based on Shujen Chen et al., *Raspberry Pi Pico Interfacing and Programming with MicroPython* | SH1106 OLED driver over I2C, used unchanged |
 
+# Setup and Operation
+
+## Installation
+
+1. Flash **MicroPython v1.29.0 for Raspberry Pi Pico 2 W** (`RPI_PICO2_W`)
+2. Wire the components as in the [wiring diagram](#wiring-diagram) and connect headphones to the tuner.
+3. Clone this repository and open it in VS Code with the **MicroPico** extension or in Thonny.
+4. Upload to **MicroPico**: `main.py`, `config.py` and `drivers/`.
+
+## Operation
+
+| Control | Action |
+|---|---|
+| Turn the encoder | frequency ±0.1 MHz per click; tuned automatically 150 ms after the knob stops; 108.0 MHz → 87.5 MHz and back |
+| Press the encoder | switch the knob between frequency and volume (0–15); press again to return |
+| Short touch | next saved station |
+| Touch, release after 0.8 s | save the current station as a preset (max. 9, kept after power-off) |
+| Touch held for 5 s | delete the current station from the presets |
+
+| Display / LED | Meaning |
+|---|---|
+| Header | RDS station name (or "FM"), preset number `P1`…, `ST` stereo / `MO` mono |
+| Line under the frequency | `tuning` while tuning, otherwise the RDS song (scrolls when long) |
+| RSSI bar | signal strength 0–75 dBµV |
+| LED blue / green / red | saved preset / station received (RSSI ≥ 20 dBµV) / no signal |
+
+# Testing
+
+Every component was first tested on its own with a script in [tests](tests), then the complete system with `main.py`.
+
+## Component tests
+
+| Test | What it checks | Result |
+|---|---|---|
+| [test_i2c_scan.py](tests/test_i2c_scan.py) | both devices answer on the shared I2C0 bus (after the tuner reset) | ✓ `0x10` Si4703 and `0x3C` OLED found at 400 kHz – [output](tests/test_results/test_i2c.png) |
+| [test_tuner.py](tests/test_tuner.py) | reset into I2C mode, chip identification, register read | ✓ DEVICEID `0x1242`, CHIPID `0x0800` (Si4703) – [output](tests/test_results/test_tuner.png) |
+| [test_display.py](tests/test_display.py) | all screens, time of one screen redraw | ✓ 100 kHz: avg **117.2 ms**; 400 kHz: avg **38.9 ms** – [output](tests/test_results/test_display.png) |
+| [test_encoder.py](tests/test_encoder.py) | one click = one 0.1 MHz step, direction, no lost clicks | ✓ frequency follows the clicks in both directions – [output](tests/test_results/test_encoder.png) |
+| [test_toucher.py](tests/test_toucher.py) | one touch gives exactly one event, short / long touch | ✓ every touch produced one event, no double events – [output](tests/test_results/test_touch.png) |
+| RGB LED | all colours on the PWM pins | ✓ red, green, blue and mixed colours – [output](tests/test_results/test_rgbled.png) |
+
+## System test and measurements
+
+[test_measure.py](tests/test_measure.py) tunes every saved station and one empty frequency and measures the tuning time, RSSI and the time until the RDS name and song appear.
+
+| Frequency | Tuning time | RSSI | Stereo | RDS name | Name after | Song after |
+|---|---|---|---|---|---|---|
+| *to be measured* | | | | | | |
+
+The complete function is shown in the [video](#media); every feature (start-up, tuning, presets, volume, band wrap-around, RDS) worked as expected.
+
+## Photos
+
+| Prototype | RDS: station name and song |
+|---|---|
+| ![Prototype](images/photos/prototype.jpg) | ![RDS](images/photos/rds_display.jpg) |
+| **Volume mode** | **Preset saved** |
+| ![Volume](images/photos/volume_mode.jpg) | ![Preset saved](images/photos/preset_saved.jpg) |
+
+# Documentation
+
+The API documentation is generated with **Sphinx** from the docstrings in `src/`. The Sphinx sources and the build instructions are in [docs](docs/README.md).
+
+# Assumptions and Limitations
+
+- **Antenna:** the Si4703 uses the headphone cable as its antenna; without headphones the reception (RSSI) is poor and easily influenced by headphone cable position.
+- **Audio** goes only to the headphone jack of the tuner module.
+- **Display redraw blocks the program for ~40 ms**. Other tasks wait meanwhile, so an input can be handled up to ~40 ms later; encoder clicks are not lost, because the interrupt keeps counting.
+- **RSSI threshold** for the green LED (20 dBµV) was set experimentally indoors.
+- **RDS:** only radio text version 2A (64 characters) is decoded; a text is shown when its last part arrives. Blocks are not checked for errors, so with a weak signal a wrong character can appear.
+- **Presets:** max. 9, stored in `presets.json` in the Pico flash; the volume is not saved after power-off.
+
 # Media
 - **A3 poster** – *Soon*
 - **Video demonstration** – *Soon*
@@ -131,3 +211,7 @@ poster/                    # A3 poster
 - **[Silicon Labs – Si4702/03-C19 data sheet](<https://html.alldatasheet.com/html-pdf/525875/SILABS/SI4702-C19/444/2/SI4702-C19.html>)**
 - **[Silicon Labs – AN230 Si4700/01/02/03 Programming Guide](<https://cdn.sparkfun.com/assets/learn_tutorials/2/7/4/AN230.pdf>)**
 - **IEC 62106 – Radio Data System (RDS) specification** – group types 0A/0B (station name) and 2A (radio text)
+
+# License
+
+The project code is released under the [MIT License](LICENSE). `src/drivers/sh1106.py` comes from the MicroPython course labs (T. Frýza, BUT).
