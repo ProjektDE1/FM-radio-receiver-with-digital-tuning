@@ -1,6 +1,4 @@
 """Rotary encoder KY-040 read with GPIO interrupts.
-
-Author: Samuel Pažítka. License: MIT.
 """
 
 from machine import Pin
@@ -13,13 +11,13 @@ _TABLE = (0, -1, 1, 0, 1, 0, 0, -1, -1, 0, 0, 1, 0, 1, -1, 0)
 class RotaryEncoder:
     """Rotary encoder with interrupts on CLK and DT.
 
-    One click is 4 transitions of the quadrature signal. Contact bounce
+    One click is 4 transitions of the signal. Contact bounce
     gives invalid transitions, which count 0, so one click is always
     exactly one step.
 
     :param clk_pin: GPIO of the CLK (A) output.
     :param dt_pin: GPIO of the DT (B) output.
-    :param steps_per_click: transitions per click (4 for KY-040).
+    :param steps_per_click: transitions per click.
     """
 
     def __init__(self, clk_pin, dt_pin, steps_per_click=4):
@@ -33,7 +31,7 @@ class RotaryEncoder:
         self.dt.irq(trigger=Pin.IRQ_RISING | Pin.IRQ_FALLING, handler=self.handler)
 
     def handler(self, pin):
-        """Interrupt handler: only updates the counter (no I2C, no print)."""
+        """Interrupt handler: only updates the counter."""
         new = (self.clk.value() << 1) | self.dt.value()
         self._count += _TABLE[(self._state << 2) | new]
         self._state = new

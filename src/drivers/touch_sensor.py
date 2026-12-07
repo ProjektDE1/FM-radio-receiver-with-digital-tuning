@@ -1,6 +1,4 @@
 """Capacitive touch sensor HW-763 (TTP223).
-
-Author: Samuel Pažítka. License: MIT.
 """
 
 from machine import Pin
@@ -9,9 +7,6 @@ import time
 
 class TouchSensor:
     """HW-763 touch sensor with short, long and very long touch.
-
-    The sensor has no mechanical contacts, so no debouncing is needed.
-
     :param pin: GPIO connected to the module's I/O pin.
     :param long_ms: touch longer than this is a long touch.
     :param delete_ms: touch longer than this deletes a preset.
@@ -38,7 +33,7 @@ class TouchSensor:
         touched = self.pin.value() == 1
         event = None
 
-        if touched and not self.touched:          # finger placed
+        if touched and not self.touched:          # finger on button
             self.start_ms = now
             self.stage = 0
         elif touched:                             # still touching
