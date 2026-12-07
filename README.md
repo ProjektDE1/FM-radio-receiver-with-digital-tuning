@@ -25,7 +25,7 @@ The software is comprised of a main application ([main.py](src/main.py)), a conf
 | Headphones | audio output and antenna | 3.5 mm jack | — | — |
 
 # Block Diagram
-The diagram shows the data and control flow of the whole system. The **start-up** (top) runs once in the numbered order. Then `asyncio.gather()` starts four **tasks that run concurrently** and take turns at every `await`; each task is a loop (green arrow). The **encoder interrupt** can interrupt any task at any time but only updates a counter. Dashed red arrows show how the tasks signal each other through the shared state, the **hardware** (bottom) is connected to the tasks that use it.
+The diagram shows the data and control flow of the whole system. The **start-up** (top) runs once in the order. Then `asyncio.gather()` starts four **tasks that run concurrently** and take turns at every `await`; each task is a loop (green arrow). The **encoder interrupt** can interrupt any task at any time but only updates a counter. Dashed red arrows show how the tasks signal each other through the shared state, the **hardware** (bottom) is connected to the tasks that use it.
 
 ![Block diagram](images/block_diagram.svg)
 
