@@ -25,7 +25,7 @@ The software is comprised of a main application ([main.py](src/main.py)), a conf
 | Headphones | audio output and antenna | 3.5 mm jack | — | — |
 
 # Block Diagram
-The diagram shows the data and control flow of the whole system. The **start-up** (top) runs once in the order. Then `asyncio.gather()` starts four **tasks that run concurrently** and take turns at every `await`; each task is a loop (green arrow). The **encoder interrupt** can interrupt any task at any time but only updates a counter. Dashed red arrows show how the tasks signal each other through the shared state, the **hardware** (bottom) is connected to the tasks that use it.
+The diagram shows the data and control flow of the whole system. The **start-up** (top) runs once in the order. Then `asyncio.gather()` starts four **tasks that run concurrently** and take turns at every `await`; each task is a loop (green arrow). The **encoder interrupt** can interrupt any task at any time but only updates a counter.
 
 ![Block diagram](images/block_diagram.svg)
 
@@ -45,9 +45,9 @@ The diagram shows the data and control flow of the whole system. The **start-up*
 | `GP21` | input | `SW` | rotary encoder | internal pull-up, active LOW, debounced 30 ms; toggles frequency / volume mode |
 | `GP19` | input | `CLK` | rotary encoder | internal pull-up, IRQ on both edges |
 | `GP20` | input | `DT` | rotary encoder | internal pull-up, IRQ on both edges |
-| `GP12` | output (PWM) | `R` | RGB LED | through R1 220 Ω; red = no signal (RSSI < 20 dBµV) |
-| `GP13` | output (PWM) | `G` | RGB LED | through R2 220 Ω; green = station received |
-| `GP14` | output (PWM) | `B` | RGB LED | through R3 220 Ω; blue = saved preset station |
+| `GP12` | output (PWM) | `R` | RGB LED | red = no signal (RSSI < 20 dBµV) |
+| `GP13` | output (PWM) | `G` | RGB LED | green = station received |
+| `GP14` | output (PWM) | `B` | RGB LED | blue = saved preset station |
 | `GP15` | output | `RST` | Si4703 | reset and bus-mode selection |
 
 ## Power
@@ -71,7 +71,7 @@ We are using `uasyncio` tasks so that input handling, tuning and display updates
 | `input_task` | `uasyncio` task | 20 ms | encoder clicks → frequency (0.1 MHz, wraps around) or volume; tune request when the knob has been still for 150 ms; encoder button toggles the mode; touch sensor → next / save / delete preset |
 | `tuner_task` | `uasyncio` task | on tune request | tunes the frequency; waits for the tuner (STC bit) with `await`, so other tasks keep running |
 | `radio_task` | `uasyncio` task | 40 ms / 500 ms | every 40 ms reads a new RDS group (station name, song); every 500 ms reads RSSI and stereo and sets the RGB LED |
-| `display_task` | `uasyncio` task | 200 ms | redraws the display when something changed, scrolls a long song |
+| `display_task` | `uasyncio` task | 200 ms | redraws the display when something changed, scrolls a song name |
 
 # Repository Structure
 
@@ -118,9 +118,9 @@ LICENSE                    # MIT
 
 **Third-party code:**
 
-| File | Source | Note |
+| File | Source |
 |---|---|---|
-| [`sh1106.py`](src/drivers/sh1106.py) | [MicroPython course labs](<https://gitlab.fekt.vut.cz/fryza/micropython-course-labs>), T. Frýza, BUT; based on Shujen Chen et al., *Raspberry Pi Pico Interfacing and Programming with MicroPython* | SH1106 OLED driver over I2C, used unchanged |
+| [`sh1106.py`](src/drivers/sh1106.py) | [MicroPython course labs](<https://gitlab.fekt.vut.cz/fryza/micropython-course-labs>), T. Frýza, BUT; based on Shujen Chen et al., *Raspberry Pi Pico Interfacing and Programming with MicroPython*
 
 # Setup and Operation
 
@@ -128,7 +128,7 @@ LICENSE                    # MIT
 
 1. Flash **MicroPython v1.29.0 for Raspberry Pi Pico 2 W** (`RPI_PICO2_W`)
 2. Wire the components as in the [wiring diagram](#wiring-diagram) and connect headphones to the tuner.
-3. Clone this repository and open it in VS Code with the **MicroPico** extension or in Thonny.
+3. Clone the repository and open it in VS Code with the **MicroPico** extension or in Thonny.
 4. Upload to **MicroPico**: `main.py`, `config.py` and `drivers/`.
 
 ## Operation
@@ -138,7 +138,7 @@ LICENSE                    # MIT
 | Turn the encoder | frequency ±0.1 MHz per click; tuned automatically 150 ms after the knob stops; 108.0 MHz → 87.5 MHz and back |
 | Press the encoder | switch the knob between frequency and volume (0–15); press again to return |
 | Short touch | next saved station |
-| Touch, release after 0.8 s | save the current station as a preset (max. 9, kept after power-off) |
+| Touch, release after 0.8 s | save the current station as a preset (max. 9) |
 | Touch held for 5 s | delete the current station from the presets |
 
 | Display / LED | Meaning |
@@ -196,17 +196,17 @@ The API documentation is generated with **Sphinx** from the docstrings in `src/`
 
 # Media
 - **A3 poster** – *Soon*
-- **Video demonstration** – *Soon*
+- **[Video demonstration](https://youtu.be/qljLLULMRT4)**
 
 # References and Tools
 ## Tools
 - **VS Code + MicroPico:** Development and upload of MicroPython code.
 - **Sphinx:** Generation of the API documentation.
 - **Git/GitHub:** Version control and documentation.
-- **Claude:** Used for general tech-support and verification.
+- **Claude:** Used for general tech-support and verification, Sphinx and testing files.
 
 ## References
-- **[MicroPython course labs, T. Frýza, BUT](<https://gitlab.fekt.vut.cz/fryza/micropython-course-labs>)** – source of `sh1106.py`
+- **[MicroPython course labs, T. Frýza, BUT](<https://gitlab.fekt.vut.cz/fryza/micropython-course-labs>)**
 - **[MicroPython documentation – RP2 quick reference](<https://docs.micropython.org/en/latest/rp2/quickref.html>)**
 - **[Silicon Labs – Si4702/03-C19 data sheet](<https://html.alldatasheet.com/html-pdf/525875/SILABS/SI4702-C19/444/2/SI4702-C19.html>)**
 - **[Silicon Labs – AN230 Si4700/01/02/03 Programming Guide](<https://cdn.sparkfun.com/assets/learn_tutorials/2/7/4/AN230.pdf>)**
@@ -214,4 +214,4 @@ The API documentation is generated with **Sphinx** from the docstrings in `src/`
 
 # License
 
-The project code is released under the [MIT License](LICENSE). `src/drivers/sh1106.py` comes from the MicroPython course labs (T. Frýza, BUT).
+The project code is released under the [MIT License](LICENSE).

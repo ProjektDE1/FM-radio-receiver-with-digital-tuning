@@ -1,6 +1,4 @@
 """
-Measurements for the README (evidence of testing).
-
 For every station in ``STATIONS`` (or in presets.json, if it exists) it
 measures:
 
@@ -11,8 +9,6 @@ measures:
 and then the time of one display redraw (``show_radio``).
 At the end it prints the results as a Markdown table for the README.
 
-Copy ``src/`` to the Pico (config.py + drivers/), connect headphones
-(they are the antenna) and run this file.
 """
 
 from machine import I2C, Pin
@@ -24,7 +20,7 @@ from drivers.si4703 import Si4703
 from drivers.display import Display
 
 # Edit: stations to measure (100 kHz units) + one empty frequency
-STATIONS = [1025, 1030, 1063, 931, 875]
+STATIONS = [1013, 1030, 1055, 931, 875]
 RDS_TIMEOUT_MS = 15000
 
 
