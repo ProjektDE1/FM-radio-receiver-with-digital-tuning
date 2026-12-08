@@ -19,4 +19,4 @@ pip install -r requirements.txt
 make html          # Windows: .\make.bat html
 ```
 
-Run the commands in this `docs` folder. The result is in `_build/html/index.html`; the `_build` folder is not committed (see `.gitignore`).
+Run the commands in this `docs` folder. The result is in `_build/html/index.html`; the `_build` folder is not committed.
