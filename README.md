@@ -195,7 +195,7 @@ The API documentation is generated with **Sphinx** from the docstrings in `src/`
 - **Presets:** max. 9, stored in `presets.json` in the Pico flash; the volume is not saved after power-off.
 
 # Media
-- **A3 poster** – *Soon*
+- **[A3 poster](poster/de2_proj_poster_ppp.pdf)**
 - **[Video demonstration](https://youtu.be/qljLLULMRT4)**
 
 # References and Tools
