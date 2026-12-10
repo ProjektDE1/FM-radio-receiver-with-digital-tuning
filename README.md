@@ -13,16 +13,16 @@ The software is comprised of a main application ([main.py](src/main.py)), a conf
 
 # Component list
 
-| Component | Function | Interface | Supply | Datasheet |
-|---|---|---|---|---|
-| Raspberry Pi Pico 2 W | microcontroller (RP2350), MicroPython | — | USB 5 V | [Pico 2 W datasheet](https://pip-assets.raspberrypi.com/categories/1088-raspberry-pi-pico-2-w/documents/RP-008304-DS-2-pico-2-w-datasheet.pdf) |
-| Pico Gravity Board V3.0 | connector board for the Pico | — | from Pico | — |
-| HW-322 FM tuner (Si4703), headphone jack | FM reception, audio output | I2C (0x10) + RST | 3.3 V | [Si4702/03-C19](https://html.alldatasheet.com/html-pdf/525875/SILABS/SI4702-C19/444/2/SI4702-C19.html), [AN230 programming guide](https://cdn.sparkfun.com/assets/learn_tutorials/2/7/4/AN230.pdf) |
-| XPF1116-07A display (SH1106) | frequency and status | I2C (0x3C) | 3.3 V | [SH1106](https://ssd1306.readthedocs.io/en/1.5.0/_downloads/SH1106.pdf) |
-| Rotary encoder (KY-040) with push-button | tuning, volume (push-button = mode) | 2× GPIO (IRQ) + GPIO | 3.3 V | [KY-040](https://www.joy-it.net/en/products/COM-KY040RE) |
-| HW-763 touch sensor (TTP223) | next / save / delete preset | GPIO | 3.3 V | [TTP223](https://components101.com/ics/ttp223-single-channel-touch-detector-ic) |
-| RGB LED | signal / preset indication | 3× PWM | — | — |
-| Headphones | audio output and antenna | 3.5 mm jack | — | — |
+| Component | Qty | Function | Interface | Supply | Datasheet |
+|---|---|---|---|---|---|
+| Raspberry Pi Pico 2 W | 1 | microcontroller (RP2350), MicroPython | — | USB 5 V | [Pico 2 W datasheet](https://pip-assets.raspberrypi.com/categories/1088-raspberry-pi-pico-2-w/documents/RP-008304-DS-2-pico-2-w-datasheet.pdf) |
+| Pico Gravity Board V3.0 | 1 | connector board for the Pico | — | from Pico | — |
+| HW-322 FM tuner (Si4703), headphone jack | 1 | FM reception, audio output | I2C (0x10) + RST | 3.3 V | [Si4702/03-C19](https://html.alldatasheet.com/html-pdf/525875/SILABS/SI4702-C19/444/2/SI4702-C19.html), [AN230 programming guide](https://cdn.sparkfun.com/assets/learn_tutorials/2/7/4/AN230.pdf) |
+| XPF1116-07A display (SH1106) | 1 | frequency and status | I2C (0x3C) | 3.3 V | [SH1106](https://ssd1306.readthedocs.io/en/1.5.0/_downloads/SH1106.pdf) |
+| Rotary encoder (KY-040) with push-button | 1 | tuning, volume | 2× GPIO (IRQ) + GPIO | 3.3 V | [KY-040](https://www.joy-it.net/en/products/COM-KY040RE) |
+| HW-763 touch sensor (TTP223) | 1 | next / save / delete preset | GPIO | 3.3 V | [TTP223](https://components101.com/ics/ttp223-single-channel-touch-detector-ic) |
+| RGB LED (common cathode) | 1 | signal / preset indication | 3× PWM | — | — |
+| Headphones | 1 | audio output and antenna | 3.5 mm jack | — | — |
 
 # Block Diagram
 The diagram shows the data and control flow of the whole system. The **start-up** (top) runs once in the order. Then `asyncio.gather()` starts four **tasks that run concurrently** and take turns at every `await`; each task is a loop (green arrow). The **encoder interrupt** can interrupt any task at any time but only updates a counter.
