@@ -169,7 +169,18 @@ Every component was first tested on its own with a script in [tests](tests), the
 
 | Frequency | Tuning time | RSSI | Stereo | RDS name | Name after | Song after |
 |---|---|---|---|---|---|---|
-| *to be measured* | | | | | | |
+| 102.0 MHz | 55 ms | 37 dBµV | yes | R-DVOJKA | 168 ms | 3618 ms |
+| 103.0 MHz | 54 ms | 12 dBµV | no | KROKODYL | 10805 ms | – |
+| 105.5 MHz | 54 ms | 31 dBµV | no | EVROPA 2 | 85 ms | 4190 ms |
+| 93.1 MHz | 52 ms | 27 dBµV | no | R-BeNO | 416 ms | – |
+| 87.5 MHz | 54 ms | 28 dBµV | no | – | – | – |
+
+Display redraw (`show_radio`, I2C 400 kHz): **41.3 ms**. RDS wait limit: 15 s; "–" = not received within it.
+
+**Findings:**
+- Tuning takes **52–55 ms**. If the program waited with a blocking loop, the inputs and the display would stop for that time; 
+- The **RDS station name** appears after 85 ms to 0.4 s on strong stations, but after 10.8 s on the weak 103.0 MHz. Radio text came after about 4 s from the stations that send it.
+- The display redraw (41.3 ms) matches the component test (38.9 ms) and confirms the 200 ms display period.
 
 The complete function is shown in the [video](#media); every feature (start-up, tuning, presets, volume, band wrap-around, RDS) worked as expected.
 
